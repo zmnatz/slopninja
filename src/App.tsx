@@ -9,6 +9,7 @@ import { createGame, describeResult, summarize } from "./game/engine";
 import { addEntry, loadLeaderboard, qualifies, saveLeaderboard } from "./game/leaderboard";
 import type { Game, GameMode, Snapshot } from "./game/types";
 import { type AfterRound, type Screen, transition } from "./screen";
+import { createSounds } from "./sound";
 
 const INTRO = {
   title: "FRUIT NINJA",
@@ -19,6 +20,8 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>("menu");
   const [game, setGame] = useState<Game | null>(null);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+
+  const [sounds] = useState(() => createSounds());
 
   const [entries, setEntries] = useState(loadLeaderboard);
   const [highlight, setHighlight] = useState<number | undefined>();
@@ -46,6 +49,7 @@ export default function App() {
   };
 
   const startGame = (mode: GameMode) => {
+    sounds.unlock();
     const next = createGame(mode, window.innerWidth, window.innerHeight);
     setSnapshot(summarize(next));
     setGame(next);
@@ -56,8 +60,8 @@ export default function App() {
   const menu = screen === "over" && snapshot ? describeResult(snapshot) : INTRO;
 
   return (
-    <div className="app">
-      <GameCanvas game={game} onChange={handleChange} />
+    <div className="app" onPointerDown={sounds.unlock}>
+      <GameCanvas game={game} onChange={handleChange} onHit={sounds.play} />
 
       {playing && snapshot && (
         <>

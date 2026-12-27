@@ -2,6 +2,9 @@ export type GameMode = 1 | 2;
 
 export type GameStatus = "playing" | "over";
 
+/** What a touch cut through. */
+export type Hit = "fruit" | "bomb";
+
 export interface FruitKind {
   name: string;
   juiceColor: string;

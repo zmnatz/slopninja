@@ -2,14 +2,16 @@ import { useEffect, useRef, type PointerEvent } from "react";
 import { releasePointer, touchPoint } from "../game/engine";
 import { drawGame } from "../game/render";
 import { followViewport, startSession } from "../game/session";
-import type { Game, Snapshot } from "../game/types";
+import type { Game, Hit, Snapshot } from "../game/types";
 
 interface GameCanvasProps {
   game: Game | null;
   onChange: (snapshot: Snapshot) => void;
+  /** Called with what a touch cut through, when it cut through anything. */
+  onHit: (hits: Hit[]) => void;
 }
 
-export function GameCanvas({ game, onChange }: GameCanvasProps) {
+export function GameCanvas({ game, onChange, onHit }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -48,13 +50,14 @@ export function GameCanvas({ game, onChange }: GameCanvasProps) {
   const handlePointer = (event: PointerEvent<HTMLCanvasElement>) => {
     if (!game) return;
     const rect = event.currentTarget.getBoundingClientRect();
-    touchPoint(
+    const hits = touchPoint(
       game,
       event.pointerId,
       event.clientX - rect.left,
       event.clientY - rect.top,
       performance.now(),
     );
+    if (hits.length > 0) onHit(hits);
   };
 
   const handlePointerEnd = (event: PointerEvent<HTMLCanvasElement>) => {

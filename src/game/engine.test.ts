@@ -149,6 +149,25 @@ describe("fruit physics", () => {
 });
 
 describe("touchPoint and stepGame", () => {
+  it("reports every fruit and bomb a touch hits, on either half", () => {
+    const game = createGame(2, 800, 600, noRandom);
+    placeFruit(game, "bottom", "apple", 400, 100);
+    placeFruit(game, "bottom", "bomb", 410, 100);
+    placeFruit(game, "top", "bomb", 400, 100);
+
+    expect(touchPoint(game, 1, 400, 400, 0)).toEqual(["fruit", "bomb"]);
+    expect(touchPoint(game, 2, 400, 200, 0)).toEqual(["bomb"]);
+  });
+
+  it("reports nothing for a miss, or once the round is over", () => {
+    const game = createGame(1, 800, 600, noRandom);
+    placeFruit(game, "bottom", "apple", 400, 300);
+
+    expect(touchPoint(game, 1, 10, 10, 0)).toEqual([]);
+    game.status = "over";
+    expect(touchPoint(game, 1, 400, 300, 0)).toEqual([]);
+  });
+
   it("drops trail points older than 150ms", () => {
     const game = createGame(1, 800, 600, noRandom);
 
