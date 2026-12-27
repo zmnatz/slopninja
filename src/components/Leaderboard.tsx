@@ -35,7 +35,7 @@ export function Leaderboard({
         </p>
       )}
       {entries.length === 0 ? (
-        <p>No scores yet.</p>
+        <p>No scores yet. Play a solo round to set the first one!</p>
       ) : (
         <ol className="scores">
           {entries.map((entry, i) => (
