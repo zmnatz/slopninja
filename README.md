@@ -41,4 +41,4 @@ This project is the reference for the `scaffold-kids-app` agent skill (`~/Work/a
 
 Open the Pages URL in Safari, tap Share, then "Add to Home Screen". The game runs full screen from the home screen and works offline after the first visit.
 
-Slices and bombs make a sound. The game has no mute button: use the volume and the silent switch of the iPad.
+Slices and bombs make a sound. The game has no mute button: use the volume and silent mode of the iPad.

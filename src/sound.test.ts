@@ -59,7 +59,7 @@ describe("createSounds", () => {
     expect(audio.started).toEqual(["noise"]);
   });
 
-  it("asks for an ambient audio session, which obeys the silent switch", () => {
+  it("asks for an ambient audio session, which obeys silent mode", () => {
     const session = { type: "auto" };
     Object.defineProperty(navigator, "audioSession", { value: session, configurable: true });
 

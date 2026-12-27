@@ -1,7 +1,10 @@
 import type { Hit } from "./game/types";
 
 export interface Sounds {
-  /** Switches audio on. Browsers only allow this from a tap or a click. */
+  /**
+   * Switches audio on, or wakes it after an interruption such as a call. Browsers only allow
+   * this from a tap or a click, and it is safe to call on every one.
+   */
   unlock: () => void;
   /** Plays the sounds for what one touch hit. Each sound plays once, however many it hit. */
   play: (hits: Hit[]) => void;
@@ -19,7 +22,7 @@ const BOMB_NOISE_VOLUME = 0.35;
 
 /**
  * Sound effects made in the browser, so there are no files to cache for offline play.
- * There is no mute here on purpose: the volume and silent switch of the device decide.
+ * There is no mute here on purpose: the volume and silent mode of the device decide.
  */
 export function createSounds(open: () => AudioContext = () => new AudioContext()): Sounds {
   let audio: AudioContext | null = null;
@@ -27,7 +30,7 @@ export function createSounds(open: () => AudioContext = () => new AudioContext()
   return {
     unlock() {
       try {
-        followSilentSwitch();
+        followSilentMode();
         audio ??= open();
         wake(audio);
       } catch {
@@ -56,20 +59,32 @@ function wake(audio: AudioContext): void {
   });
 }
 
-/** Safari: "ambient" audio obeys the silent switch and does not stop music from other apps. */
-function followSilentSwitch(): void {
+/** Safari: "ambient" audio obeys silent mode and does not stop music from other apps. */
+function followSilentMode(): void {
   const { audioSession } = navigator as Navigator & { audioSession?: { type: string } };
   if (audioSession) audioSession.type = "ambient";
 }
 
 /** A short, rising swish. */
 function playSlice(audio: AudioContext): void {
-  playNoise(audio, "bandpass", 1500, 5000, SLICE_VOLUME, SLICE_SECONDS);
+  playNoise(audio, {
+    type: "bandpass",
+    from: 1500,
+    to: 5000,
+    volume: SLICE_VOLUME,
+    seconds: SLICE_SECONDS,
+  });
 }
 
 /** A falling thud under a burst of rumble. */
 function playBomb(audio: AudioContext): void {
-  playNoise(audio, "lowpass", 1200, 100, BOMB_NOISE_VOLUME, BOMB_SECONDS);
+  playNoise(audio, {
+    type: "lowpass",
+    from: 1200,
+    to: 100,
+    volume: BOMB_NOISE_VOLUME,
+    seconds: BOMB_SECONDS,
+  });
 
   const now = audio.currentTime;
   const tone = audio.createOscillator();
@@ -82,15 +97,17 @@ function playBomb(audio: AudioContext): void {
   tone.stop(now + BOMB_SECONDS);
 }
 
+interface Noise {
+  type: BiquadFilterType;
+  /** Where the filter sweep starts and ends, in hertz. */
+  from: number;
+  to: number;
+  volume: number;
+  seconds: number;
+}
+
 /** White noise through a filter that sweeps from one frequency to another. */
-function playNoise(
-  audio: AudioContext,
-  type: BiquadFilterType,
-  from: number,
-  to: number,
-  volume: number,
-  seconds: number,
-): void {
+function playNoise(audio: AudioContext, { type, from, to, volume, seconds }: Noise): void {
   const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * seconds), audio.sampleRate);
   const samples = buffer.getChannelData(0);
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;

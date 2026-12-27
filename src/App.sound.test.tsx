@@ -47,4 +47,15 @@ describe("App sound", () => {
     }
     expect(audio.started).not.toEqual([]);
   });
+
+  it("wakes interrupted audio as soon as the screen is touched, before anything is hit", () => {
+    const { container } = render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "SOLO" }));
+    audio.state = "suspended";
+
+    const canvas = container.querySelector("canvas")!;
+    fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 5, clientY: 5 });
+
+    expect(audio.state).toBe("running");
+  });
 });

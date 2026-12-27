@@ -60,7 +60,7 @@ export default function App() {
   const menu = screen === "over" && snapshot ? describeResult(snapshot) : INTRO;
 
   return (
-    <div className="app">
+    <div className="app" onPointerDown={sounds.unlock}>
       <GameCanvas game={game} onChange={handleChange} onHit={sounds.play} />
 
       {playing && snapshot && (
