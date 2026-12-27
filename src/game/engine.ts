@@ -84,7 +84,10 @@ export function describeResult(snapshot: Snapshot): { title: string; detail: str
   if (bottom.score > top.score) title = "PLAYER 1 (BOTTOM) WINS!";
   if (top.score > bottom.score) title = "PLAYER 2 (TOP) WINS!";
 
-  return { title, detail: `Final Scores — Bottom: ${bottom.score} | Top: ${top.score}` };
+  const margin = Math.abs(bottom.score - top.score);
+  const scores = `Final Scores — Bottom: ${bottom.score} | Top: ${top.score}`;
+
+  return { title, detail: margin > 0 ? `Won by ${margin}! ${scores}` : scores };
 }
 
 /** Advances one frame: spawns, moves and culls fruit, and expires old trail points. */

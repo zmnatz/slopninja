@@ -170,12 +170,26 @@ describe("describeResult", () => {
     expect(result).toEqual({ title: "GAME OVER", detail: "Final Score: 7" });
   });
 
-  it("names the higher scorer in 2-player mode", () => {
+  it("names the bottom player and the margin when they win in 2-player mode", () => {
     const result = describeResult(
-      over({ mode: 2, bottom: { score: 5, lives: 0 }, top: { score: 3, lives: 0 } }),
+      over({ mode: 2, bottom: { score: 12, lives: 0 }, top: { score: 9, lives: 0 } }),
     );
 
-    expect(result.title).toBe("PLAYER 1 (BOTTOM) WINS!");
+    expect(result).toEqual({
+      title: "PLAYER 1 (BOTTOM) WINS!",
+      detail: "Won by 3! Final Scores — Bottom: 12 | Top: 9",
+    });
+  });
+
+  it("names the top player and the margin when they win in 2-player mode", () => {
+    const result = describeResult(
+      over({ mode: 2, bottom: { score: 4, lives: 0 }, top: { score: 11, lives: 0 } }),
+    );
+
+    expect(result).toEqual({
+      title: "PLAYER 2 (TOP) WINS!",
+      detail: "Won by 7! Final Scores — Bottom: 4 | Top: 11",
+    });
   });
 
   it("calls a tie in 2-player mode", () => {
@@ -183,6 +197,9 @@ describe("describeResult", () => {
       over({ mode: 2, bottom: { score: 4, lives: 0 }, top: { score: 4, lives: 0 } }),
     );
 
-    expect(result.title).toBe("IT'S A TIE!");
+    expect(result).toEqual({
+      title: "IT'S A TIE!",
+      detail: "Final Scores — Bottom: 4 | Top: 4",
+    });
   });
 });
