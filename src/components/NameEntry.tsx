@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NAME_LENGTH } from "../game/leaderboard";
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
@@ -11,6 +11,25 @@ interface NameEntryProps {
 /** Three big letter slots and a pad drawn in the page, so the system keyboard never opens. */
 export function NameEntry({ score, onSubmit }: NameEntryProps) {
   const [name, setName] = useState("");
+
+  const addLetter = (letter: string) =>
+    setName((current) => (current.length < NAME_LENGTH ? current + letter : current));
+
+  const deleteLetter = () => setName((current) => current.slice(0, -1));
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.altKey || event.metaKey) return;
+      // Otherwise the browser also clicks the focused pad button.
+      if (event.key === "Enter") event.preventDefault();
+      if (event.repeat) return;
+      if (/^[a-z]$/i.test(event.key)) addLetter(event.key.toUpperCase());
+      else if (event.key === "Backspace") deleteLetter();
+      else if (event.key === "Enter" && name.length === NAME_LENGTH) onSubmit(name);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  });
 
   return (
     <div className="menu name-entry">
@@ -30,7 +49,7 @@ export function NameEntry({ score, onSubmit }: NameEntryProps) {
             type="button"
             className="pad-key"
             disabled={name.length >= NAME_LENGTH}
-            onClick={() => setName((current) => current + letter)}
+            onClick={() => addLetter(letter)}
           >
             {letter}
           </button>
@@ -40,7 +59,7 @@ export function NameEntry({ score, onSubmit }: NameEntryProps) {
           className="pad-key pad-wide"
           aria-label="Delete"
           disabled={name.length === 0}
-          onClick={() => setName((current) => current.slice(0, -1))}
+          onClick={deleteLetter}
         >
           ⌫
         </button>
