@@ -14,9 +14,12 @@ permissions:
   contents: write
   pull-requests: write
 
-# One publisher at a time, so pushes to gh-pages never race.
+# One publisher at a time, so pushes to gh-pages never race. The other runs queue:
+# by default GitHub keeps only the newest waiting run, so a pull request event
+# could cancel a merge's waiting run.
 concurrency:
   group: gh-pages-deploy
+  queue: max
   cancel-in-progress: false
 
 jobs:
