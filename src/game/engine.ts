@@ -6,6 +6,7 @@ import type {
   FruitHalf,
   Game,
   GameMode,
+  Hit,
   Particle,
   Snapshot,
   Splatter,
@@ -99,15 +100,24 @@ export function stepGame(game: Game, now: number): void {
   pruneTrails(game, now);
 }
 
-/** Records a pointer position (in screen pixels) and slices anything under it. */
-export function touchPoint(game: Game, pointerId: number, x: number, y: number, now: number): void {
-  if (game.status !== "playing") return;
+/**
+ * Records a pointer position (in screen pixels), slices anything under it, and returns
+ * what it hit.
+ */
+export function touchPoint(
+  game: Game,
+  pointerId: number,
+  x: number,
+  y: number,
+  now: number,
+): Hit[] {
+  if (game.status !== "playing") return [];
 
   const trail = game.trails.get(pointerId) ?? [];
   trail.push({ x, y, time: now });
   game.trails.set(pointerId, trail);
 
-  sliceAt(game, x, y);
+  return sliceAt(game, x, y);
 }
 
 export function releasePointer(game: Game, pointerId: number): void {
@@ -118,11 +128,11 @@ export function releasePointer(game: Game, pointerId: number): void {
  * In 2-player mode the screen is split at the midline. Each player's coordinates
  * are local to their own half, so touches are translated into that frame here.
  */
-export function sliceAt(game: Game, x: number, y: number): void {
-  if (game.status !== "playing") return;
+export function sliceAt(game: Game, x: number, y: number): Hit[] {
+  if (game.status !== "playing") return [];
 
   const local = locate(game.mode, game.width, game.height, x, y);
-  sliceField(game, game[local.side], local.x, local.y);
+  return sliceField(game, game[local.side], local.x, local.y);
 }
 
 /**
@@ -218,13 +228,13 @@ function stepField(game: Game, field: Field): void {
   field.particles = field.particles.filter((particle) => particle.alpha > 0);
 }
 
-function sliceField(game: Game, field: Field, x: number, y: number): void {
-  if (field.lives <= 0) return;
+function sliceField(game: Game, field: Field, x: number, y: number): Hit[] {
+  if (field.lives <= 0) return [];
 
   const hits = field.fruits.filter(
     (fruit) => Math.hypot(fruit.x - x, fruit.y - y) < fruit.kind.radius + SLICE_PADDING,
   );
-  if (hits.length === 0) return;
+  if (hits.length === 0) return [];
 
   for (const fruit of hits) {
     if (fruit.kind.isBomb) {
@@ -241,6 +251,7 @@ function sliceField(game: Game, field: Field, x: number, y: number): void {
 
   field.fruits = field.fruits.filter((fruit) => !hits.includes(fruit));
   checkGameOver(game);
+  return hits.map((fruit) => (fruit.kind.isBomb ? "bomb" : "fruit"));
 }
 
 function checkGameOver(game: Game): void {

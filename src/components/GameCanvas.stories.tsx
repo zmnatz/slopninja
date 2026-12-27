@@ -11,6 +11,7 @@ const meta = {
   args: {
     game: null,
     onChange: fn(),
+    onHit: fn(),
   },
 } satisfies Meta<typeof GameCanvas>;
 
@@ -32,7 +33,7 @@ export const FaceToFaceGame: Story = {
 
 function LiveGame({ mode }: { mode: GameMode }) {
   const [game] = useState(() => createGame(mode, 1280, 720, seededRandom(7)));
-  return <GameCanvas game={game} onChange={(_snapshot: Snapshot) => {}} />;
+  return <GameCanvas game={game} onChange={(_snapshot: Snapshot) => {}} onHit={() => {}} />;
 }
 
 /** Small deterministic PRNG (mulberry32), so the same seed always gives the same sequence. */
