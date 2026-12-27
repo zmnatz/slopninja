@@ -22,4 +22,25 @@ describe("Leaderboard", () => {
     expect(screen.getByText("30")).toBeInTheDocument();
     expect(screen.queryByText(/No scores yet/)).not.toBeInTheDocument();
   });
+
+  const three = [
+    { name: "ZAV", score: 30 },
+    { name: "ANA", score: 20 },
+    { name: "BOB", score: 10 },
+  ];
+
+  it("tells screen readers which row was just added", () => {
+    render(<Leaderboard entries={three} highlight={1} score={20} />);
+
+    const current = screen.getByRole("listitem", { current: true });
+    expect(current).toHaveTextContent("ANA");
+  });
+
+  it("marks no row as current when opened from the menu", () => {
+    render(<Leaderboard entries={three} onBack={() => {}} />);
+
+    for (const row of screen.getAllByRole("listitem")) {
+      expect(row).not.toHaveAttribute("aria-current");
+    }
+  });
 });

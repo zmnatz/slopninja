@@ -39,7 +39,12 @@ export function Leaderboard({
       ) : (
         <ol className="scores">
           {entries.map((entry, i) => (
-            <li key={i} className="score-row" data-you={i === highlight}>
+            <li
+              key={i}
+              className="score-row"
+              data-you={i === highlight}
+              aria-current={i === highlight ? "true" : undefined}
+            >
               <span className="score-name">{entry.name}</span>
               <span className="score-value">{entry.score}</span>
             </li>
