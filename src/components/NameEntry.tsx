@@ -11,12 +11,14 @@ interface NameEntryProps {
 /** Three big letter slots and a pad drawn in the page, so the system keyboard never opens. */
 export function NameEntry({ score, onSubmit }: NameEntryProps) {
   const [name, setName] = useState("");
+  const isFull = name.length === NAME_LENGTH;
 
   const addLetter = (letter: string) =>
     setName((current) => (current.length < NAME_LENGTH ? current + letter : current));
 
   const deleteLetter = () => setName((current) => current.slice(0, -1));
 
+  // No dependency list: the listener must see the current name and onSubmit.
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.altKey || event.metaKey) return;
@@ -25,7 +27,7 @@ export function NameEntry({ score, onSubmit }: NameEntryProps) {
       if (event.repeat) return;
       if (/^[a-z]$/i.test(event.key)) addLetter(event.key.toUpperCase());
       else if (event.key === "Backspace") deleteLetter();
-      else if (event.key === "Enter" && name.length === NAME_LENGTH) onSubmit(name);
+      else if (event.key === "Enter" && isFull) onSubmit(name);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -48,7 +50,7 @@ export function NameEntry({ score, onSubmit }: NameEntryProps) {
             key={letter}
             type="button"
             className="pad-key"
-            disabled={name.length >= NAME_LENGTH}
+            disabled={isFull}
             onClick={() => addLetter(letter)}
           >
             {letter}
@@ -66,7 +68,7 @@ export function NameEntry({ score, onSubmit }: NameEntryProps) {
         <button
           type="button"
           className="pad-key pad-wide"
-          disabled={name.length < NAME_LENGTH}
+          disabled={!isFull}
           onClick={() => onSubmit(name)}
         >
           OK
